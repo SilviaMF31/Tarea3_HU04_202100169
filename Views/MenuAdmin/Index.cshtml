@@ -1,0 +1,45 @@
+@model IReadOnlyList<Producto>
+@{
+    ViewData["Title"] = "Administración de productos";
+}
+
+<section class="page-header">
+    <div>
+        <h1>Administración de productos</h1>
+        <p>Consulta y modifica la disponibilidad del menú.</p>
+    </div>
+    <div class="count"><strong>@Model.Count(p => p.Activo)</strong> de @Model.Count activos</div>
+</section>
+
+<section class="panel" aria-label="Catálogo de productos">
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var producto in Model)
+                {
+                    <tr data-producto-id="@producto.Id">
+                        <td>@producto.Id</td>
+                        <td class="product-name">@producto.Nombre</td>
+                        <td>Q @producto.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td>
+                        <td><span class="status @(producto.Activo ? "status-active" : "status-inactive")">@(producto.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td>
+                            <form asp-controller="MenuAdmin" asp-action="CambiarEstado" method="post">
+                                <input type="hidden" name="id" value="@producto.Id" />
+                                <button type="submit" class="button @(producto.Activo ? "button-disable" : "button-enable")">@(producto.Activo ? "Desactivar" : "Activar")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
